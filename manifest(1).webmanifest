@@ -1,7 +1,8 @@
 {
   "name": "ZARVEX",
   "short_name": "ZARVEX",
-  "description": "ZARVEX game",
+ "description": "ZARVEX is an exciting neon arcade game with survival mode, daily challenges, and high-score competition.", 
+"description": "ZARVEX game",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
