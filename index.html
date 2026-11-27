@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090d1c">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ZARVEX | ضربان آخر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#202b50,#090d1c 65%);color:#fff;font-family:Tahoma,Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px}
+.app{width:min(100%,520px);text-align:center}.tag{color:#8da7ff;letter-spacing:2px;font-size:12px}.title{font-size:38px;margin:8px 0;color:#fff;text-shadow:0 0 22px #5477ff}.sub{color:#aab5d2;margin-bottom:18px}
+.panel{background:#121a30;border:1px solid #33446d;border-radius:22px;padding:18px;box-shadow:0 18px 55px #0008}
+.stats{display:flex;justify-content:space-around;margin-bottom:14px}.stat b{display:block;font-size:26px;color:#7df9ff}.stat span{font-size:12px;color:#aab5d2}
+.arena{height:310px;border-radius:18px;background:radial-gradient(circle,#18264b,#080d1c);border:1px solid #30436f;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#target{width:66px;height:66px;border:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#65f7ff 25%,#386cff 70%);box-shadow:0 0 20px #45eaff,0 0 48px #386cff;display:none;position:absolute;touch-action:manipulation}
+#target.urgent{animation:pulse .22s infinite alternate}@keyframes pulse{to{transform:scale(.82);filter:brightness(1.7)}}
+#bar{position:absolute;top:0;right:0;height:5px;width:100%;background:#53f4ff;transition:width .05s linear}
+.overlay{position:absolute;inset:0;background:#080d1cbb;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px}
+.overlay strong{font-size:24px;margin-bottom:10px}.overlay p{color:#c0c9df;line-height:1.9;margin:4px 0 16px}
+button.action{border:0;border-radius:14px;padding:14px 22px;background:linear-gradient(100deg,#16d9e8,#6377ff);color:#071023;font-weight:bold;font-size:16px;margin:5px;cursor:pointer}
+button.alt{background:#263453;color:#fff}.row{display:flex;justify-content:center;flex-wrap:wrap;margin-top:14px}.hint{font-size:12px;color:#94a2c2;margin-top:14px}
+</style>
+</head>
+<body><main class="app">
+<div class="tag">ZARVEX PRESENTS</div><h1 class="title">ضربان آخر</h1><div class="sub">فقط یک لحظه فرصت داری؛ جا نمونی!</div>
+<section class="panel">
+<div class="stats"><div class="stat"><b id="score">۰</b><span>امتیاز</span></div><div class="stat"><b id="best">۰</b><span>رکورد</span></div><div class="stat"><b id="chain">۰</b><span>زنجیره</span></div></div>
+<div class="arena" id="arena"><div id="bar"></div><button id="target" aria-label="هدف"></button>
+<div class="overlay" id="overlay"><strong id="message">آماده‌ای؟</strong><p id="description">به محض ظاهر شدن توپ، سریع لمسش کن. اگر فرصت تمام شود، بازی تمام است.</p><button class="action" id="start">شروع بقا</button><button class="action alt" id="daily">چالش روزانه ۳۰ ثانیه‌ای</button></div>
+</div><div class="row"><button class="action alt" id="again">شروع دوباره</button></div><div class="hint">هرچه امتیازت بیشتر شود، هدف کوچک‌تر و فرصت کمتر می‌شود.</div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let score=0,best=+(localStorage.zarvexBest||0),chain=0,timer=null,raf=null,deadline=0,mode='survival',dailyEnd=0,playing=false;
+$('best').textContent=best.toLocaleString('fa-IR');
+function show(title,desc,buttons=true){$('message').textContent=title;$('description').textContent=desc;$('overlay').style.display='flex';$('target').style.display='none';$('bar').style.width='100%';}
+function begin(m){mode=m;score=0;chain=0;playing=true;dailyEnd=m==='daily'?Date.now()+30000:0;$('score').textContent='۰';$('chain').textContent='۰';$('overlay').style.display='none';spawn();}
+function spawn(){if(!playing)return;clearTimeout(timer);const t=$('target'),arena=$('arena');let ms=Math.max(430,1250-score*22),size=Math.max(34,66-score*1.1);t.style.width=size+'px';t.style.height=size+'px';t.classList.remove('urgent');t.style.display='block';let maxX=arena.clientWidth-size-12,maxY=arena.clientHeight-size-18;t.style.left=(8+Math.random()*Math.max(1,maxX))+'px';t.style.top=(12+Math.random()*Math.max(1,maxY))+'px';deadline=Date.now()+ms;timer=setTimeout(()=>finish('فرصت تموم شد!',`امتیازت: ${score} — دوباره تلاش کن.`),ms);cancelAnimationFrame(raf);function tick(){if(!playing)return;let left=Math.max(0,deadline-Date.now());$('bar').style.width=(left/ms*100)+'%';if(left<ms*.28)t.classList.add('urgent');raf=requestAnimationFrame(tick)}tick();}
+function hit(){if(!playing)return;clearTimeout(timer);score++;chain++;$('score').textContent=score.toLocaleString('fa-IR');$('chain').textContent=chain.toLocaleString('fa-IR');if(score>best){best=score;localStorage.zarvexBest=best;$('best').textContent=best.toLocaleString('fa-IR')}if(mode==='daily'&&Date.now()>=dailyEnd){finish('چالش تموم شد!',`امتیاز این تلاش: ${score}`);return}spawn();}
+function finish(title,desc){playing=false;clearTimeout(timer);cancelAnimationFrame(raf);show(title,desc);}
+$('target').addEventListener('pointerdown',e=>{e.preventDefault();hit()});
+$('start').onclick=()=>begin('survival');$('daily').onclick=()=>begin('daily');$('again').onclick=()=>begin(mode);
+show('آماده‌ای؟','به محض ظاهر شدن توپ، سریع لمسش کن. اگر فرصت تمام شود، بازی تمام است.');
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>

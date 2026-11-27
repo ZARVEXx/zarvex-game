@@ -1,0 +1,12 @@
+{
+  "name": "ZARVEX",
+  "short_name": "ZARVEX",
+  "description": "ZARVEX game",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080812",
+  "theme_color": "#080812",
+  "orientation": "portrait",
+  "icons": []
+}
